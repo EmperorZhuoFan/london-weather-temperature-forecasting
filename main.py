@@ -11,8 +11,15 @@ from src.feature_engineering.feature_engineering import build_features
 from src.models.supervised import run_supervised_learning
 from src.evaluation.supervised_eval import run_evaluation_supervised
 
-file_path = r"F:\CS-Year3-First Semester\Machine Learning\London Weather ML Project\data\raw\london_weather.csv"
-procesed_data_path = r"F:\CS-Year3-First Semester\Machine Learning\London Weather ML Project\data\processed\processed_london_weather"
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATA_DIR = PROJECT_ROOT / "data"
+
+procesed_data_path = Path(DATA_DIR / "processed" / "processed_london_weather.csv")
+file_path = Path(DATA_DIR / "raw" / "london_weather.csv")
+
+
 
 def main() -> None:
     df = load_data(file_path)
@@ -28,20 +35,14 @@ def main() -> None:
 
     save_processed_data(df, procesed_data_path)
 
-    tuned_models, search_results, cv_results, x_test, y_test = (
+    models, x_test, y_test = (
         run_supervised_learning(df)
     )
-    print(f"Tuned models: \n{tuned_models}")
-    print(f"Cross-Validation reults: \n{cv_results}")
-
-    evaluation_results = run_evaluation_supervised(tuned_models,
+    evaluation_results = run_evaluation_supervised(models,
                                                    x_test, y_test)
     print(f"Evaluation regression models:\n{evaluation_results}")
 
     print("=" * 70)
-
-    for model_name, search in search_results.items():
-        print(f"{model_name}: {search.best_params_}")
 
     path = Path("./data/ml_models_report/evaluation_results.csv")
     evaluation_results.to_csv(path, index=False)
