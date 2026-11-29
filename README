@@ -28,7 +28,7 @@ try the API, or check `http://localhost:8001/api/health`.
 In a second terminal:
 
 ```powershell
-Set-Location "London Weather Forecast"
+Set-Location "frontend"
 pnpm install
 pnpm dev -- --host 0.0.0.0
 ```
@@ -40,6 +40,21 @@ browsers; this project does not package a native iOS or Android application.
 
 For a frontend hosted separately from the API, set `VITE_API_URL` to the API's
 base URL when building the frontend.
+
+## Publish the frontend with a laptop-hosted API
+
+The `Deploy frontend to GitHub Pages` workflow publishes the frontend when
+changes are pushed to `main`. It uses the repository variable `VITE_API_URL`
+as the public HTTPS API base URL. Set that variable in the repository's
+Settings under **Secrets and variables > Actions > Variables**.
+
+To expose the local API for a demo, start the API and then run
+`cloudflared tunnel --url http://127.0.0.1:8001`. Set `VITE_API_URL` to the
+HTTPS `trycloudflare.com` URL it prints, then run the Pages workflow again.
+The quick-tunnel URL changes when restarted, and predictions only work while
+the laptop and API/tunnel process are online. The API allows the GitHub Pages
+origin by default; override it with the comma-separated `CORS_ORIGINS`
+environment variable if needed.
 
 ## API request
 

@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -15,10 +16,18 @@ from src.feature_engineering.feature_engineering import build_features
 from src.models.supervised import (
     prepare_model_data,
     split_data,
-    train_LinearRegression,
+    train_linear_regression,
 )
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "raw" / "london_weather.csv"
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CORS_ORIGINS",
+        "https://emperorzhuofan.github.io,http://localhost:8443,http://127.0.0.1:8443",
+    ).split(",")
+    if origin.strip()
+]
 
 
 class WeatherInputs(BaseModel):
@@ -56,10 +65,10 @@ class WeatherPredictor:
         x, y = prepare_model_data(model_data)
         x_train, x_test, y_train, y_test = split_data(x, y)
 
-        validation_model = train_LinearRegression(x_train, y_train)
+        validation_model = train_linear_regression(x_train, y_train)
         errors = np.abs(y_test - validation_model.predict(x_test))
         self.interval = float(np.quantile(errors, 0.9))
-        self.model = train_LinearRegression(x, y)
+        self.model = train_linear_regression(x, y)
 
     def predict(self, prediction_date: date, inputs: WeatherInputs) -> dict:
         history = self.history.loc[
@@ -126,7 +135,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="London Weather Forecast API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )

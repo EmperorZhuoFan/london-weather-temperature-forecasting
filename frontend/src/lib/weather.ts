@@ -31,7 +31,7 @@ export interface Theme {
   swatch: [string, string]
 }
 
-const img = (n: string) => `/img/${n}.jpg`
+const img = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`
 
 export const THEMES: Record<Category, Theme> = {
   cold: {
