@@ -31,7 +31,8 @@ export interface Theme {
   swatch: [string, string]
 }
 
-const img = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`
+const assetVersion = import.meta.env.VITE_ASSET_VERSION ?? 'dev'
+const img = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg?v=${assetVersion}`
 
 export const THEMES: Record<Category, Theme> = {
   cold: {
