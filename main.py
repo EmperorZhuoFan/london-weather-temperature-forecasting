@@ -1,17 +1,17 @@
 from pathlib import Path
-import pandas as pd
 
-from src.data.loading import load_data, save_processed_data
-from src.data.preparation import (
+import matplotlib.pyplot as plt
+
+from backend.src.data.loading import load_data, save_processed_data
+from backend.src.data.preparation import (
     handle_missing_values,
     validate_duplicates,
     validate_missing_values,
 )
-from src.feature_engineering.feature_engineering import build_features
-from src.models.supervised import run_supervised_learning
-from src.evaluation.supervised_eval import run_evaluation_supervised
-
-
+from backend.src.evaluation.supervised_eval import run_evaluation_supervised
+from backend.src.feature_engineering.feature_engineering import build_features
+from backend.src.models.eda import create_eda_plots
+from backend.src.models.supervised import run_supervised_learning
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -44,8 +44,12 @@ def main() -> None:
 
     print("=" * 70)
 
-    path = Path("./data/ml_models_report/evaluation_results.csv")
+    path = PROJECT_ROOT / "artifacts" / "evaluation" / "evaluation_results.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
     evaluation_results.to_csv(path, index=False)
+
+    create_eda_plots(df, models, x_test, y_test, evaluation_results)
+    plt.show()
 
 
 if __name__ == "__main__":

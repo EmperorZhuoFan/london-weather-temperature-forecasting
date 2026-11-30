@@ -1,6 +1,6 @@
+import os
 from contextlib import asynccontextmanager
 from datetime import date
-import os
 from pathlib import Path
 from typing import Literal
 
@@ -10,16 +10,21 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from src.data.loading import load_data
-from src.data.preparation import handle_missing_values
-from src.feature_engineering.feature_engineering import build_features
-from src.models.supervised import (
+from backend.src.data.loading import load_data
+from backend.src.data.preparation import handle_missing_values
+from backend.src.feature_engineering.feature_engineering import build_features
+from backend.src.models.supervised import (
     prepare_model_data,
     split_data,
     train_linear_regression,
 )
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "raw" / "london_weather.csv"
+DATA_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "raw"
+    / "london_weather.csv"
+)
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(

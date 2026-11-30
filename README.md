@@ -17,7 +17,7 @@ From the project root:
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m uvicorn src.api:app --host 0.0.0.0 --port 8001
+python -m uvicorn backend.src.api:app --host 0.0.0.0 --port 8001
 ```
 
 The API trains its model when it starts. Open `http://localhost:8001/docs` to
