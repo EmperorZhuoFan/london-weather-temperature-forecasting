@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -10,6 +11,13 @@ from backend.src.data.preparation import (
 )
 from backend.src.evaluation.supervised_eval import run_evaluation_supervised
 from backend.src.feature_engineering.feature_engineering import build_features
+from backend.src.mlflow.models.model import (
+    load_logged_model,
+    run_mlflow_models,
+    verify_model,
+)
+from backend.src.mlflow.registry.registering import register_model
+from backend.src.mlflow.tracking.tracking import track_linearegression
 from backend.src.models.eda import create_eda_plots
 from backend.src.models.supervised import run_supervised_learning
 
@@ -48,9 +56,56 @@ def main() -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     evaluation_results.to_csv(path, index=False)
 
+    linear_regression_name = "LinearRegression model"
+    linear_regression = models[linear_regression_name]
+    linear_regression_result = evaluation_results.loc[
+        evaluation_results["Model"] == linear_regression_name
+    ]
+    if len(linear_regression_result) != 1:
+        raise ValueError(
+            "Expected exactly one evaluation result for the Linear Regression model."
+        )
+
+    linear_regression_metrics = {
+        name: float(value)
+        for name, value in linear_regression_result.iloc[0]
+        .drop(labels=["Model"])
+        .items()
+    }
+
+    print("Tracking the evaluated Linear Regression pipeline with MLflow...")
+    tracking_results, best_params = track_linearegression(
+        linear_regression,
+        linear_regression_metrics,
+    )
+    tracking_run_id = str(tracking_results.iloc[0]["run_id"])
+
+    print("Logging and verifying the existing pipeline with MLflow Models...")
+    mlflow_results = run_mlflow_models(
+        model=linear_regression,
+        input_example=x_test.head(5),
+        x_test=x_test,
+        metrics=linear_regression_metrics,
+        best_params=best_params,
+        winning_run_id=tracking_run_id,
+    )
+    print(f"MLflow model URI: {mlflow_results['model_uri']}")
+    print(f"MLflow tracking run: {tracking_run_id}")
+
+    print("Registering and loading the logged model...")
+    registered_model = register_model(mlflow_results["model_uri"])
+    registered_model_uri = (
+        f"models:/{registered_model.name}/{registered_model.version}"
+    )
+    registered_pipeline = load_logged_model(registered_model_uri)
+    verify_model(registered_pipeline, linear_regression, x_test)
+    print(f"Registered model URI: {registered_model_uri}")
+
     create_eda_plots(df, models, x_test, y_test, evaluation_results)
     plt.show()
 
 
 if __name__ == "__main__":
+    # MLflow Projects sets this for its wrapper run; project tracking uses its own runs.
+    os.environ.pop("MLFLOW_RUN_ID", None)
     main()

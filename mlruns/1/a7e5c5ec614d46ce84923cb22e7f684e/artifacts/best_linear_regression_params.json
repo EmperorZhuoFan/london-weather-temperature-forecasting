@@ -1,0 +1,9 @@
+{
+    "model_type": "LinearRegression",
+    "best_run_id": "4691f80978a84a66bbd56898e8b5b508",
+    "best_cv_mean_r2": 0.9028505069479756,
+    "best_params": {
+        "fit_intercept": false,
+        "positive": false
+    }
+}

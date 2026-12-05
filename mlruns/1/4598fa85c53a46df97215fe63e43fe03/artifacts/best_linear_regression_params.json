@@ -1,0 +1,14 @@
+{
+    "model_type": "LinearRegression",
+    "best_run_id": "4598fa85c53a46df97215fe63e43fe03",
+    "best_params": {
+        "fit_intercept": true,
+        "positive": false
+    },
+    "evaluation_metrics": {
+        "MAE": 1.5522980587923354,
+        "MSE": 4.056691384518266,
+        "RMSE": 2.0141229814781085,
+        "R2": 0.873210679934083
+    }
+}

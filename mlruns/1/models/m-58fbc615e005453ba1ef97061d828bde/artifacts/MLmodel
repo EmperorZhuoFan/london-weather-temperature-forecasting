@@ -1,0 +1,44 @@
+artifact_path: file:F:/CS-Year3-First Semester/Machine Learning/London Weather ML
+  Project/mlruns/1/models/m-58fbc615e005453ba1ef97061d828bde/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.13.0
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.16.1
+model_id: m-58fbc615e005453ba1ef97061d828bde
+model_size_bytes: 94875
+model_uuid: m-58fbc615e005453ba1ef97061d828bde
+prompts: null
+run_id: f8aeeee4d93349a996907539034c4224
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "month_sin", "required": true}, {"type": "double",
+    "name": "month_cos", "required": true}, {"type": "double", "name": "cloud_cover",
+    "required": true}, {"type": "double", "name": "sunshine", "required": true}, {"type":
+    "double", "name": "global_radiation", "required": true}, {"type": "double", "name":
+    "precipitation", "required": true}, {"type": "double", "name": "pressure", "required":
+    true}, {"type": "double", "name": "snow_depth", "required": true}, {"type": "double",
+    "name": "mean_temp_lag_1", "required": true}, {"type": "double", "name": "mean_temp_lag_7",
+    "required": true}, {"type": "double", "name": "mean_temp_lag_30", "required":
+    true}, {"type": "double", "name": "rolling_mean_7", "required": true}, {"type":
+    "double", "name": "rolling_mean_30", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-04 21:20:41.862277'

@@ -1,0 +1,2 @@
+run_id,run_name,fit_intercept,positive,MAE,MSE,RMSE,R2
+72d80f65f4d7414db0bf4db0120c7c70,LinearRegression_Existing_Project_Pipeline,True,False,1.5522980587923354,4.056691384518266,2.0141229814781085,0.873210679934083

@@ -23,6 +23,23 @@ python -m uvicorn backend.src.api:app --host 0.0.0.0 --port 8001
 The API trains its model when it starts. Open `http://localhost:8001/docs` to
 try the API, or check `http://localhost:8001/api/health`.
 
+## Run MLflow parameter tracking
+
+From the project root, run the tracking module:
+
+```powershell
+python -m backend.src.mlflow.tracking.tracking
+```
+
+You can also run the script directly:
+
+```powershell
+python backend\src\mlflow\tracking\tracking.py
+```
+
+The experiment is recorded in `mlflow.db`, with comparison results saved under
+`artifacts/mlflow_tracking/`.
+
 ## Run the mobile-friendly frontend
 
 In a second terminal:
