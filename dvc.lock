@@ -37,8 +37,8 @@ stages:
       size: 2853
     - path: backend/src/training/pipeline.py
       hash: md5
-      md5: eed53d57bec043de8eda2f0bc08a26ce
-      size: 4012
+      md5: 059cfce566512ca78965d5961c79d6c5
+      size: 3996
     - path: backend/src/training/supervised.py
       hash: md5
       md5: 9e61219a21e20952e6dc70e26028fd36

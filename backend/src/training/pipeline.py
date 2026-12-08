@@ -99,9 +99,7 @@ def main() -> None:
 
     print("Registering and loading the logged model...")
     registered_model = register_model(mlflow_results["model_uri"])
-    registered_model_uri = (
-        f"models:/{registered_model.name}/{registered_model.version}"
-    )
+    registered_model_uri = (f"models:/{registered_model.name}/{registered_model.version}")
     registered_pipeline = load_logged_model(registered_model_uri)
     verify_model(registered_pipeline, linear_regression, x_test)
     print(f"Registered model URI: {registered_model_uri}")
