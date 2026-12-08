@@ -9,3 +9,16 @@ venv/
 
 # Environment variables
 .env
+# added by restructure
+.ruff_cache/
+node_modules/
+dist/
+_cleanup_backup/
+
+# DVC
+.dvc/cache/
+
+# Generated ML artifacts
+artifacts/
+mlruns/
+mlflow.db

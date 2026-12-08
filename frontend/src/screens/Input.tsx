@@ -143,7 +143,7 @@ export function InputScreen({
 
         <p className="mt-5 flex items-start gap-2.5 text-[12.5px] leading-snug" style={{ color: 'var(--ink-soft)' }}>
           <Icon name="cpu" size={18} className="mt-px shrink-0" />
-          Recent temperature history is gathered automatically by the server, so you only describe the day itself.
+          The server uses recent temperatures or seasonal history for future dates, so you only describe the day itself.
         </p>
       </div>
 

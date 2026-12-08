@@ -1,0 +1,23 @@
+stages:
+  train:
+    cmd: python -m backend.src.training.pipeline
+    deps:
+      - backend/src/training/pipeline.py
+      - backend/src/training/supervised.py
+      - backend/src/data/loading.py
+      - backend/src/data/preparation.py
+      - backend/src/features/engineering.py
+      - backend/src/evaluation/supervised_eval.py
+      - backend/src/mlops/model.py
+      - backend/src/mlops/registry.py
+      - backend/src/mlops/tracking.py
+      - backend/src/analysis/eda.py
+      - data/raw/london_weather.csv
+    params:
+      - data
+      - training
+    outs:
+      - data/processed/processed_london_weather.csv
+    metrics:
+      - artifacts/evaluation/evaluation_results.csv:
+          cache: false

@@ -6,7 +6,7 @@ from mlflow.models import infer_signature
 from mlflow.tracking import MlflowClient
 from sklearn.pipeline import Pipeline
 
-from backend.src.mlflow.tracking.tracking import setup_tracking
+from backend.src.mlops.tracking import setup_tracking
 
 MODEL_NAME = "LinearRegression_Final"
 

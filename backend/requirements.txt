@@ -1,0 +1,9 @@
+backend==0.2.4.1
+fastapi==0.142.2
+matplotlib==3.9.2
+numpy==2.1.2
+pandas==2.3.2
+pydantic==2.13.5
+scikit-learn==1.8.0
+seaborn==0.13.2
+uvicorn==0.54.0

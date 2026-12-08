@@ -1,0 +1,15 @@
+data:
+  test_size: 0.2
+
+training:
+  random_state: 42
+  baseline_model: median
+
+  linear_regression:
+    fit_intercept: true
+
+  decision_tree:
+    criterion: squared_error
+    max_depth: 5
+    min_samples_split: 2
+    min_samples_leaf: 5
