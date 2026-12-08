@@ -2,4 +2,4 @@ name: london-weather-temperature-forecasting
 
 entry_points:
   main:
-    command: "python main.py"
+    command: "python -m backend.src.training.pipeline"

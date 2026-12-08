@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+import yaml
 import matplotlib.pyplot as plt
 
 from backend.src.data.loading import load_data, save_processed_data
@@ -10,26 +11,31 @@ from backend.src.data.preparation import (
     validate_missing_values,
 )
 from backend.src.evaluation.supervised_eval import run_evaluation_supervised
-from backend.src.feature_engineering.feature_engineering import build_features
-from backend.src.mlflow.models.model import (
+from backend.src.features.engineering import build_features
+from backend.src.mlops.model import (
     load_logged_model,
     run_mlflow_models,
     verify_model,
 )
-from backend.src.mlflow.registry.registering import register_model
-from backend.src.mlflow.tracking.tracking import track_linearegression
-from backend.src.models.eda import create_eda_plots
-from backend.src.models.supervised import run_supervised_learning
+from backend.src.mlops.registry import register_model
+from backend.src.mlops.tracking import track_linearegression
+from backend.src.analysis.eda import create_eda_plots
+from backend.src.training.supervised import run_supervised_learning
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = PROJECT_ROOT / "data"
+RAW_DATA_PATH = DATA_DIR / "raw" / "london_weather.csv"
+PROCESSED_DATA_PATH = (DATA_DIR / "processed" / "processed_london_weather.csv")
 
-procesed_data_path = Path(DATA_DIR / "processed" / "processed_london_weather.csv")
-file_path = Path(DATA_DIR / "raw" / "london_weather.csv")
-
+procesed_data_path = PROCESSED_DATA_PATH
+file_path = RAW_DATA_PATH
 
 
 def main() -> None:
+
+    with open(PROJECT_ROOT / "params.yaml", "r") as file:
+        params = yaml.safe_load(file)
+
     df = load_data(file_path)
 
     print("Missing values:")
@@ -44,10 +50,9 @@ def main() -> None:
     save_processed_data(df, procesed_data_path)
 
     models, x_test, y_test = (
-        run_supervised_learning(df)
+        run_supervised_learning(df, params)
     )
-    evaluation_results = run_evaluation_supervised(models,
-                                                   x_test, y_test)
+    evaluation_results = run_evaluation_supervised(models, x_test, y_test)
     print(f"Evaluation regression models:\n{evaluation_results}")
 
     print("=" * 70)
@@ -94,9 +99,7 @@ def main() -> None:
 
     print("Registering and loading the logged model...")
     registered_model = register_model(mlflow_results["model_uri"])
-    registered_model_uri = (
-        f"models:/{registered_model.name}/{registered_model.version}"
-    )
+    registered_model_uri = (f"models:/{registered_model.name}/{registered_model.version}")
     registered_pipeline = load_logged_model(registered_model_uri)
     verify_model(registered_pipeline, linear_regression, x_test)
     print(f"Registered model URI: {registered_model_uri}")

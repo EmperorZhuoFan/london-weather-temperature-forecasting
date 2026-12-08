@@ -12,8 +12,8 @@ from pydantic import BaseModel, Field
 
 from backend.src.data.loading import load_data
 from backend.src.data.preparation import handle_missing_values
-from backend.src.feature_engineering.feature_engineering import build_features
-from backend.src.models.supervised import (
+from backend.src.features.engineering import build_features
+from backend.src.training.supervised import (
     prepare_model_data,
     split_data,
     train_linear_regression,
@@ -65,6 +65,9 @@ class WeatherPredictor:
             self.history["date"], format="%Y%m%d", errors="raise"
         )
         self.history = self.history.sort_values("date").reset_index(drop=True)
+        self.daily_climatology = self.history.groupby(
+            self.history["date"].dt.strftime("%m-%d")
+        )["mean_temp"].mean()
 
         model_data = handle_missing_values(build_features(data))
         x, y = prepare_model_data(model_data)
@@ -75,6 +78,30 @@ class WeatherPredictor:
         self.interval = float(np.quantile(errors, 0.9))
         self.model = train_linear_regression(x, y)
 
+    def _recent_temperatures(
+        self, prediction_date: date, history: pd.Series
+    ) -> pd.Series:
+        target = pd.Timestamp(prediction_date)
+        if target <= self.history["date"].max():
+            return history.tail(30).reset_index(drop=True)
+
+        recent_days = pd.date_range(
+            end=target - pd.Timedelta(days=1), periods=30, freq="D"
+        )
+        temperatures = []
+        for day in recent_days:
+            key = day.strftime("%m-%d")
+            temperature = self.daily_climatology.get(key, np.nan)
+            if pd.isna(temperature) and key == "02-29":
+                adjacent_days = self.daily_climatology.reindex(["02-28", "03-01"])
+                if adjacent_days.notna().all():
+                    temperature = adjacent_days.mean()
+            if pd.isna(temperature):
+                raise ValueError(f"No historical temperature data is available for {key}.")
+            temperatures.append(float(temperature))
+
+        return pd.Series(temperatures)
+
     def predict(self, prediction_date: date, inputs: WeatherInputs) -> dict:
         history = self.history.loc[
             self.history["date"] < pd.Timestamp(prediction_date), "mean_temp"
@@ -82,7 +109,7 @@ class WeatherPredictor:
         if len(history) < 30:
             raise ValueError("At least 30 earlier temperature observations are required.")
 
-        recent = history.tail(30)
+        recent = self._recent_temperatures(prediction_date, history)
         month = prediction_date.month
         features = pd.DataFrame(
             [

@@ -7,9 +7,9 @@ from the dataset. The API trains the model on startup, so no saved model artifac
 is required.
 
 The supplied historical dataset ends in 2020 and the app does not fetch live
-weather data. For dates after the dataset, the model uses the latest available
-temperature observations for its lag features; daily weather conditions are
-entered in the app.
+weather data. For dates after the dataset, the model uses historical averages
+for the matching calendar days to build its temperature lag features; daily
+weather conditions are entered in the app.
 
 ## Run the API
 
@@ -23,12 +23,31 @@ python -m uvicorn backend.src.api:app --host 0.0.0.0 --port 8001
 The API trains its model when it starts. Open `http://localhost:8001/docs` to
 try the API, or check `http://localhost:8001/api/health`.
 
+## Run with Docker
+
+From the project root, build and start both containers on the same Compose
+network:
+
+```powershell
+docker compose up --build -d
+```
+
+Open `http://localhost:8443`. The frontend's Nginx server forwards `/api/`
+requests to the backend container. Check the API at
+`http://localhost:8443/api/health`; Compose waits for the backend health check
+before starting the frontend.
+
+If ports 8443 or 8000 are already in use, set different host ports before
+starting Compose (for example, `$env:FRONTEND_PORT = "8080"` and
+`$env:BACKEND_PORT = "8001"`). Stop the containers with
+`docker compose down`.
+
 ## Run MLflow parameter tracking
 
 From the project root, run the tracking module:
 
 ```powershell
-python -m backend.src.mlflow.tracking.tracking
+python -m backend.src.mlops.tracking
 ```
 
 You can also run the script directly:

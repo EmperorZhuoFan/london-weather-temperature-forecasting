@@ -1,7 +1,7 @@
 import mlflow
 from mlflow import MlflowClient
 
-from backend.src.mlflow.tracking.tracking import setup_tracking
+from backend.src.mlops.tracking import setup_tracking
 
 MODEL_NAME = "LondonTemperatureForecasting"
 

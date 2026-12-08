@@ -1,4 +1,6 @@
+import yaml
 
+from pathlib import Path
 import pandas as pd
 import time
 
@@ -9,6 +11,17 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.tree import DecisionTreeRegressor
+
+# For DVC params.yaml file
+def load_params() -> dict:
+    """Load training parameteres from the params.yaml"""
+
+    project_root = Path(__file__).resolve().parent[3]
+    params_path = project_root / "params.yaml"
+
+    with open(params_path, "r") as file:
+        return yaml.safe_load(file)
+
 
 
 features = [
@@ -50,7 +63,8 @@ def create_preprocessor() -> ColumnTransformer:
 
 def split_data(
     x: pd.DataFrame,
-    y: pd.Series
+    y: pd.Series,
+    test_size: float=0.2
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     """Split data chronologically into training and testing sets."""
 
@@ -61,13 +75,14 @@ def split_data(
 
 def train_baseline(
     x_train: pd.DataFrame,
-    y_train: pd.Series
+    y_train: pd.Series,
+    params: dict
 ) -> Pipeline:
     """Train the baseline regression model."""
 
     baseline = Pipeline([
         ("preprocessor", create_preprocessor()),
-        ("model", DummyRegressor(strategy="median"))
+        ("model", DummyRegressor(strategy=params["training"]["baseline_model"]))
     ])
 
     baseline.fit(x_train, y_train)
@@ -77,13 +92,14 @@ def train_baseline(
 
 def train_linear_regression(
     x_train: pd.DataFrame,
-    y_train: pd.Series
+    y_train: pd.Series,
+    params: dict
 ) -> Pipeline:
     """Train Linear Regression using the previously selected parameters."""
 
     linear_regression = Pipeline([
         ("preprocessor", create_preprocessor()),
-        ("model", LinearRegression(fit_intercept=True))
+        ("model", LinearRegression(fit_intercept=params["training"]["linear_regression"]["fit_intercept"]))
     ])
 
     linear_regression.fit(x_train, y_train)
@@ -93,18 +109,21 @@ def train_linear_regression(
 
 def train_decision_tree(
     x_train: pd.DataFrame,
-    y_train: pd.Series
+    y_train: pd.Series,
+    params: dict
 ) -> Pipeline:
     """Train Decision Tree using the previously selected parameters."""
+
+    tree_params = params["training"]["decision_tree"]
 
     decision_tree = Pipeline([
         ("preprocessor", create_preprocessor()),
         ("model", DecisionTreeRegressor(
-            criterion="squared_error",
-            max_depth=5,
-            min_samples_split=2,
-            min_samples_leaf=5,
-            random_state=42
+            criterion=tree_params["criterion"],
+            max_depth=tree_params["max_depth"],
+            min_samples_split=tree_params["min_samples_split"],
+            min_samples_leaf=tree_params["min_samples_leaf"],
+            random_state=params["training"]["random_state"]
         ))
     ])
 
@@ -128,7 +147,7 @@ def build_models_registry(
 
 
 def run_supervised_learning(
-    df: pd.DataFrame
+    df: pd.DataFrame, params: dict
 ) -> tuple[dict[str, Pipeline], pd.DataFrame, pd.Series]:
     """Run the complete supervised learning workflow."""
 
@@ -142,16 +161,16 @@ def run_supervised_learning(
     x, y = prepare_model_data(df)
 
     print("Splitting data...")
-    x_train, x_test, y_train, y_test = split_data(x, y)
+    x_train, x_test, y_train, y_test = split_data(x, y, test_size=params["data"]["test_size"])
 
     print("Training baseline...")
-    baseline = train_baseline(x_train, y_train)
+    baseline = train_baseline(x_train, y_train, params)
 
     print("Training Linear Regression...")
-    linear_regression = train_linear_regression(x_train, y_train)
+    linear_regression = train_linear_regression(x_train, y_train, params)
 
     print("Training Decision Tree...")
-    decision_tree = train_decision_tree(x_train, y_train)
+    decision_tree = train_decision_tree(x_train, y_train, params)
 
     models = build_models_registry(
         baseline,

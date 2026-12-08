@@ -1,0 +1,72 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python -m backend.src.training.pipeline
+    deps:
+    - path: backend/src/analysis/eda.py
+      hash: md5
+      md5: 1591c2cf8c09362865cdbede6d678677
+      size: 5411
+    - path: backend/src/data/loading.py
+      hash: md5
+      md5: 1a65890407250828923883dddc7b99f5
+      size: 1490
+    - path: backend/src/data/preparation.py
+      hash: md5
+      md5: b77fe7eafcf28009db58283f74a58de0
+      size: 2025
+    - path: backend/src/evaluation/supervised_eval.py
+      hash: md5
+      md5: 86d65e5579dc3e60dd2909c77b8fc35e
+      size: 1913
+    - path: backend/src/features/engineering.py
+      hash: md5
+      md5: 1c8988e226e327dbe9cb7ba7612b85ee
+      size: 1495
+    - path: backend/src/mlops/model.py
+      hash: md5
+      md5: ef3cb62d370ddae7a04578d828ed5054
+      size: 3797
+    - path: backend/src/mlops/registry.py
+      hash: md5
+      md5: 088f10d9d78a9410dc46a984042d3e95
+      size: 1489
+    - path: backend/src/mlops/tracking.py
+      hash: md5
+      md5: 2397da7cf339ef32e717be949eaa0f41
+      size: 2853
+    - path: backend/src/training/pipeline.py
+      hash: md5
+      md5: 059cfce566512ca78965d5961c79d6c5
+      size: 3996
+    - path: backend/src/training/supervised.py
+      hash: md5
+      md5: 9e61219a21e20952e6dc70e26028fd36
+      size: 4946
+    - path: data/raw/london_weather.csv
+      hash: md5
+      md5: 5e850d8fbeb83af0dbb809638e1a78d6
+      size: 814426
+    params:
+      params.yaml:
+        data:
+          test_size: 0.2
+        training:
+          random_state: 42
+          baseline_model: median
+          linear_regression:
+            fit_intercept: true
+          decision_tree:
+            criterion: squared_error
+            max_depth: 5
+            min_samples_split: 2
+            min_samples_leaf: 5
+    outs:
+    - path: artifacts/evaluation/evaluation_results.csv
+      hash: md5
+      md5: 1b794e0a2b6c5658474c8d3ca862cc79
+      size: 318
+    - path: data/processed/processed_london_weather.csv
+      hash: md5
+      md5: 03a7fd84a47f539e86a60ddc8d78fae7
+      size: 2118259
