@@ -5,6 +5,13 @@ on:
   pull_request:
     branches:
       - main
+  
+env:
+    PROJECT_NAME: "London Weather Temperature Forecasting"
+    PYTHON_VERSION: "3.13"
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -17,7 +24,12 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-            python-version: "3.13"
+            python-version: ${{env.PYTHON_VERSION}}
+
+      - name: Display project configuration
+        run: | 
+          echo "Project: $PROJECT_NAME"
+          echo "Python version: $PYTHON_VERSION"
 
       - name: Install dependencies
         run: | 
