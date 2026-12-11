@@ -3,6 +3,7 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
@@ -247,6 +248,21 @@ def test_api_prediction_feedback_and_metrics_round_trip(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "MONITORING_DB_PATH", str(tmp_path / "api-monitoring.sqlite3")
     )
+    dates = pd.date_range("2019-01-01", "2019-12-31", freq="D")
+    dataset_path = tmp_path / "london_weather.csv"
+    pd.DataFrame(
+        {
+            "date": dates.strftime("%Y%m%d").astype(int),
+            "cloud_cover": [day.day % 9 for day in dates],
+            "sunshine": [day.dayofyear % 17 for day in dates],
+            "global_radiation": [100 + day.dayofyear % 200 for day in dates],
+            "precipitation": [day.dayofyear % 5 for day in dates],
+            "pressure": [1000 + day.dayofyear % 25 for day in dates],
+            "snow_depth": [0 for _ in dates],
+            "mean_temp": [8 + day.month + day.day % 5 for day in dates],
+        }
+    ).to_csv(dataset_path, index=False)
+    monkeypatch.setattr(api, "DATA_PATH", dataset_path)
 
     with TestClient(api.app) as client:
         prediction_response = client.post(
