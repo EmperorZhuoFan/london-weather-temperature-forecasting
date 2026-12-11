@@ -43,6 +43,9 @@ export function Home({ pred, go, setScenario, error }: { pred: Prediction; go: (
         <Button onClick={() => go('input')}>
           Generate new prediction <Icon name="arrow" size={20} />
         </Button>
+        <a href="/monitoring" className="mt-4 inline-flex text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--ink-soft)' }}>
+          Model monitoring <span className="ml-2" aria-hidden="true">↗</span>
+        </a>
         {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}
 
         {/* Pinned golf teaser */}

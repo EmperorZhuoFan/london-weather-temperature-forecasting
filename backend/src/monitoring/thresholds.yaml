@@ -1,0 +1,15 @@
+data_drift:
+  max_drifted_column_share: 0.5
+  rationale: >
+    A share above 0.5 is a review signal aligned with Evidently's default
+    dataset-level drift share. It is not, by itself, a production incident.
+performance:
+  review_limits:
+    mae: 1.5522980587923354
+    rmse: 2.0141229814781085
+    r2: 0.873210679934083
+  rationale: >
+    Limits are the existing chronological held-out evaluation metrics for
+    LinearRegression_Final. Crossing a validation metric requests review; it
+    does not establish an incident. Recalibrate using multiple time-based
+    validation windows before using these signals operationally.

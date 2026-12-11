@@ -1,5 +1,7 @@
 backend==0.2.4.1
 fastapi==0.142.2
+evidently==0.7.23
+mlflow==3.16.1
 matplotlib==3.9.2
 numpy==2.1.2
 pandas==2.3.2

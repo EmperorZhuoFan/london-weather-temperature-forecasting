@@ -1,0 +1,11 @@
+{
+  "id": "01a2636f-b7ee-7981-885e-20b507ce6c7d",
+  "name": "London Weather Temperature Monitoring",
+  "description": "Monitoring data drift, prediction drift, and regression performance for the London Weather forecasting model.",
+  "team_id": null,
+  "org_id": null,
+  "date_from": null,
+  "date_to": null,
+  "created_at": "2026-12-11T06:49:55.694311",
+  "version": "1"
+}
