@@ -1,104 +1,141 @@
-# London Weather Forecast
+<div align="center">
 
-This project includes a FastAPI backend that trains the existing linear-regression
-pipeline from `data/raw/london_weather.csv` and a mobile-friendly React frontend.
-Predictions use your selected daily weather conditions and temperature history
-from the dataset. The API trains the model on startup, so no saved model artifact
-is required.
+<img src="frontend/public/img/hero-mild.jpg" alt="London skyline on a mild day" width="100%" />
 
-The supplied historical dataset ends in 2020 and the app does not fetch live
-weather data. For dates after the dataset, the model uses historical averages
-for the matching calendar days to build its temperature lag features; daily
-weather conditions are entered in the app.
+# Mizzle
 
-## Run the API
+### London weather forecasting with a machine-learning model, end to end
 
-From the project root:
+Predicts London's daily mean temperature from the conditions you enter, then turns
+the forecast into a themed report with activity ideas and a golf recommendation.
 
-```powershell
+[**Live demo**](https://emperorzhuofan.github.io/london-weather-temperature-forecasting/) &nbsp;·&nbsp;
+[How it works](#how-it-works) &nbsp;·&nbsp;
+[Quick start](#quick-start) &nbsp;·&nbsp;
+[API](#api) &nbsp;·&nbsp;
+[MLOps](#mlops)
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.142-009688?logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.8-F7931E?logo=scikitlearn&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-3.16-0194E2?logo=mlflow&logoColor=white)
+![DVC](https://img.shields.io/badge/DVC-pipeline-13ADC7?logo=dvc&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+</div>
+
+---
+
+## At a glance
+
+<table>
+  <tr>
+    <td align="center"><h3>0.873</h3>R² on held-out data</td>
+    <td align="center"><h3>1.55 °C</h3>Mean absolute error</td>
+    <td align="center"><h3>2.01 °C</h3>RMSE</td>
+    <td align="center"><h3>5</h3>Weather themes</td>
+  </tr>
+</table>
+
+- **Forecast from your own conditions.** Enter cloud cover, sunshine, radiation, rainfall, pressure and snow depth for any date.
+- **Honest uncertainty.** Every prediction comes with a range based on validation error, not just a single number.
+- **The interface follows the weather.** The app changes its colours, photos and copy to match one of five weather categories.
+- **Plans, not just numbers.** Suggests weather-appropriate activities and recommends golf for the day.
+- **Built like a production service.** Reproducible DVC pipeline, MLflow tracking and a model registry, Evidently drift reports, and a prediction feedback loop.
+
+## Five weather themes
+
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="frontend/public/img/hero-hot.jpg" alt="Hot" /><br /><b>Hot</b><br /><sub>≥ 23 °C</sub></td>
+    <td align="center" width="20%"><img src="frontend/public/img/hero-mild.jpg" alt="Mild" /><br /><b>Mild</b><br /><sub>Light cloud, little rain</sub></td>
+    <td align="center" width="20%"><img src="frontend/public/img/hero-cloudy.jpg" alt="Cloudy" /><br /><b>Cloudy</b><br /><sub>≥ 6 oktas</sub></td>
+    <td align="center" width="20%"><img src="frontend/public/img/hero-rainy.jpg" alt="Rainy" /><br /><b>Rainy</b><br /><sub>≥ 1.5 mm rain</sub></td>
+    <td align="center" width="20%"><img src="frontend/public/img/hero-cold.jpg" alt="Cold" /><br /><b>Cold</b><br /><sub>≤ 6 °C or snow</sub></td>
+  </tr>
+</table>
+
+The API classifies each prediction with transparent rules, and the response explains which rule fired.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U([User]) --> FE["React + Vite frontend<br/>mobile-first UI"]
+    FE -- "POST /api/predict" --> API["FastAPI service"]
+    API --> M["Linear regression<br/>trained at startup"]
+    D[("london_weather.csv")] --> M
+    API --> DB[("SQLite<br/>predictions + feedback")]
+    DB --> MON["Evidently monitoring<br/>+ production metrics"]
+```
+
+1. When the API starts, it trains the linear-regression pipeline from `data/raw/london_weather.csv`, so no saved model file is needed.
+2. Temperature lag features come from the dataset's history. For dates after the dataset ends (2020), the model uses averages for the same calendar days in earlier years.
+3. Each prediction is stored with a stable model identifier, so it can later be matched against the observed temperature.
+
+## Model performance
+
+Chronological train/test split (80/20), from `artifacts/evaluation/evaluation_results.csv`:
+
+| Model | MAE (°C) | RMSE (°C) | R² |
+|---|---:|---:|---:|
+| Baseline (median) | 4.75 | 5.72 | −0.02 |
+| **Linear regression** (deployed) | **1.55** | **2.01** | **0.873** |
+| Decision tree (max depth 5) | 1.58 | 2.01 | 0.874 |
+
+The decision tree scores about the same, but linear regression is deployed because it is simpler, easier to interpret and more stable.
+
+## Quick start
+
+### Option A: Docker
+
+```bash
+docker compose up --build -d
+```
+
+Open **http://localhost:8443**. Nginx forwards `/api/` to the backend container, and Compose waits for the API health check before starting the frontend.
+
+### Option B: Run locally
+
+**1. Start the API** (from the repository root):
+
+```bash
 python -m pip install -r backend/requirements.txt
 python -m uvicorn backend.src.api:app --host 0.0.0.0 --port 8001
 ```
 
-The API trains its model when it starts. Open `http://localhost:8001/docs` to
-try the API, or check `http://localhost:8001/api/health`.
+**2. Start the frontend** (in a second terminal):
 
-## Run with Docker
-
-From the project root, build and start both containers on the same Compose
-network:
-
-```powershell
-docker compose up --build -d
-```
-
-Open `http://localhost:8443`. The frontend's Nginx server forwards `/api/`
-requests to the backend container. Check the API at
-`http://localhost:8443/api/health`; Compose waits for the backend health check
-before starting the frontend.
-
-If ports 8443 or 8000 are already in use, set different host ports before
-starting Compose (for example, `$env:FRONTEND_PORT = "8080"` and
-`$env:BACKEND_PORT = "8001"`). Stop the containers with
-`docker compose down`.
-
-## Run the training pipeline
-
-From the project root, run the training pipeline as a module:
-
-```powershell
-python -m backend.src.training.pipeline
-```
-
-The training pipeline can also be started directly from its file:
-
-```powershell
-python backend\src\training\pipeline.py
-```
-
-The pipeline records the MLflow experiment in `mlflow.db`, with comparison
-results saved under `artifacts/mlflow_tracking/`. Running Python modules with
-`-m` from the project root is the recommended form; direct pipeline execution
-also resolves project imports when started from another working directory.
-
-## Run the mobile-friendly frontend
-
-In a second terminal:
-
-```powershell
-Set-Location "frontend"
+```bash
+cd frontend
 pnpm install
 pnpm dev -- --host 0.0.0.0
 ```
 
-Open the address printed by Vite (normally `http://localhost:8443`). To try it
-on a phone on the same Wi-Fi, open `http://<computer-ip>:8443`; Vite forwards
-API requests to port 8001 on the computer. The UI is responsive for mobile
-browsers; this project does not package a native iOS or Android application.
+Open **http://localhost:8443**. Vite forwards `/api` requests to port 8001. To try it on a phone on the same Wi-Fi, open `http://<computer-ip>:8443`.
 
-For a frontend hosted separately from the API, set `VITE_API_URL` to the API's
-base URL when building the frontend.
+> [!NOTE]
+> The API listens on **8001** when run locally and **8000** inside Docker. The frontend is always on **8443**.
 
-## Publish the frontend with a laptop-hosted API
+## API
 
-The `Deploy frontend to GitHub Pages` workflow publishes the frontend when
-changes are pushed to `main`. It uses the repository variable `VITE_API_URL`
-as the public HTTPS API base URL. Set that variable in the repository's
-Settings under **Secrets and variables > Actions > Variables**.
+Interactive docs are at `http://localhost:8001/docs` once the API is running.
 
-To expose the local API for a demo, start the API and then run
-`cloudflared tunnel --url http://127.0.0.1:8001`. Set `VITE_API_URL` to the
-HTTPS `trycloudflare.com` URL it prints, then run the Pages workflow again.
-The quick-tunnel URL changes when restarted, and predictions only work while
-the laptop and API/tunnel process are online. The API allows the GitHub Pages
-origin by default; override it with the comma-separated `CORS_ORIGINS`
-environment variable if needed.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/predict` | Predict mean temperature, range and weather category |
+| `POST` | `/api/feedback` | Record the observed temperature for a past prediction |
+| `GET` | `/api/monitoring/runs` | List monitoring pipeline runs |
+| `GET` | `/api/monitoring/production-performance` | Metrics from labelled predictions for one model version |
 
-## API request
-
-Send `POST /api/predict` with a date and weather input values:
+<details>
+<summary><b>Example prediction request</b></summary>
 
 ```json
+POST /api/predict
 {
   "date": "2026-07-22",
   "inputs": {
@@ -112,118 +149,89 @@ Send `POST /api/predict` with a date and weather input values:
 }
 ```
 
-The response contains the predicted mean temperature, a validation-based
-prediction range, and a weather category used by the frontend.
+The response includes the predicted mean temperature, a `low`/`high` range, the weather `category` and the `rule` that chose it, plus `prediction_id`, `predicted_at` and `model_version` for feedback.
 
-## Model monitoring
+</details>
 
-Install the backend dependencies from the repository root, then run the
-monitoring pipeline:
+## MLOps
 
-```powershell
-python -m pip install -r backend/requirements.txt
-python -m backend.src.monitoring.pipeline
+| Stage | Tooling | Command |
+|---|---|---|
+| Reproducible training | DVC (`dvc.yaml`, `params.yaml`) | `dvc repro` |
+| Training pipeline | scikit-learn | `python -m backend.src.training.pipeline` |
+| Experiment tracking and registry | MLflow (`mlflow.db`) | Results in `artifacts/mlflow_tracking/` |
+| Drift and performance monitoring | Evidently | `python -m backend.src.monitoring.pipeline` |
+| Monitoring dashboard | Evidently UI | `python -m backend.src.monitoring.ui` (opens at :8050) |
+| Prediction feedback | FastAPI + SQLite | `POST /api/feedback` |
+| Tests | pytest + GitHub Actions | `python -m pytest` |
+
+Monitoring thresholds live in `backend/src/monitoring/thresholds.yaml`. If a metric crosses a threshold, the pipeline flags it for review; it does not treat it as an incident.
+
+See **[docs/monitoring.md](docs/monitoring.md)** for the full monitoring, feedback, scheduling and troubleshooting guide.
+
+## Configuration
+
+| Variable | Used by | Default | Purpose |
+|---|---|---|---|
+| `VITE_API_URL` | Frontend build | Same origin | Base URL of an API hosted elsewhere |
+| `VITE_BASE_PATH` | Frontend build | `/` | Base path for hosting under a subpath |
+| `CORS_ORIGINS` | API | GitHub Pages origin | Comma-separated allowed browser origins |
+| `MONITORING_DB_PATH` | API, monitoring | Local SQLite file | Where predictions and feedback are stored |
+| `FRONTEND_PORT` / `BACKEND_PORT` | Docker Compose | `8443` / `8000` | Ports on your machine |
+
+## Deployment
+
+The **Deploy frontend to GitHub Pages** workflow publishes the frontend on every push to `main` that changes `frontend/`. It reads the repository variable `VITE_API_URL` (**Settings → Secrets and variables → Actions → Variables**) as the public HTTPS API address.
+
+<details>
+<summary><b>Demo the API from a laptop with a Cloudflare tunnel</b></summary>
+
+1. Start the API on port 8001.
+2. Run `cloudflared tunnel --url http://127.0.0.1:8001`.
+3. Set `VITE_API_URL` to the `trycloudflare.com` URL it prints, then re-run the Pages workflow.
+
+Quick-tunnel URLs change every time you restart, and predictions only work while the laptop and tunnel are running.
+
+</details>
+
+## Project structure
+
+```text
+.
+├── backend/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── src/
+│       ├── api.py            # FastAPI app and prediction service
+│       ├── analysis/         # Exploratory data analysis
+│       ├── data/             # Loading and preparation
+│       ├── features/         # Feature engineering (temperature lags)
+│       ├── training/         # Training pipeline
+│       ├── evaluation/       # Model evaluation
+│       ├── mlops/            # MLflow tracking and registry
+│       └── monitoring/       # Evidently reports, thresholds, feedback store
+├── frontend/                 # React 19 + Vite + Tailwind CSS v4
+├── data/                     # Raw and processed datasets (DVC)
+├── artifacts/                # Evaluation results and MLflow artefacts
+├── tests/                    # pytest suite
+├── docs/                     # Monitoring guide and project report
+├── dvc.yaml · params.yaml    # Reproducible pipeline
+└── compose.yaml              # Two-container Docker setup
 ```
 
-The pipeline prepares chronological reference/current splits from
-`data/processed/processed_london_weather.csv`, predicts with the latest READY
-MLflow model version, generates an Evidently report, evaluates the configured
-review thresholds, and records the run in
-`data/monitoring/monitoring_history.sqlite3`. These runs are labeled
-`historical_holdout`; they are historical backtests, not live production
-measurements. The pipeline does not train, register, or promote a model.
+## Limitations
 
-Start the Evidently UI in a separate terminal:
+- The historical dataset ends in **2020**, and the app does not fetch live weather.
+- `/api/feedback` has **no authentication**, so don't expose it publicly without adding it.
+- The Docker setup has **no persistent volume** for the SQLite database.
+- This is a portfolio and learning project, not a production forecasting service.
 
-```powershell
-python -m backend.src.monitoring.ui
-```
+<div align="center">
 
-Open `http://127.0.0.1:8050`. The dashboard uses the local `workspace` folder.
-To inspect persisted monitoring runs and warnings:
+---
 
-```powershell
-python -m backend.src.monitoring.pipeline --history --limit 20
-```
+<img src="docs/london-weather-qr.png" alt="QR code for the live demo" width="140" />
 
-Thresholds are configured in
-`backend/src/monitoring/thresholds.yaml`. The performance baseline comes from
-the existing chronological LinearRegression held-out evaluation in
-`artifacts/evaluation/evaluation_results.csv`; a metric crossing that measured
-validation limit asks for review, not an incident. The 0.5 drifted-column
-share is aligned with Evidently's default dataset-level drift share and is also
-only a review signal. Recalibrate these values against multiple time-based
-validation windows before using them operationally. A threshold warning is
-not an automatic production incident.
+<sub>Scan to open the demo on your phone</sub>
 
-### Prediction feedback
-
-The existing API model is trained locally at startup rather than loaded from
-the MLflow registry. Each successful `POST /api/predict` now returns a
-`prediction_id`, UTC `predicted_at`, and a stable model identifier derived from
-the training data, parameters, and model implementation files. The API stores
-those fields, the forecast date, predicted temperature, and input conditions
-in the same SQLite database.
-The API model identifier is distinct from an MLflow registry version.
-
-When the observed temperature becomes available, associate it with the original
-prediction ID:
-
-```json
-{
-  "prediction_id": "<prediction_id from /api/predict>",
-  "actual_temp": 18.4
-}
-```
-
-Send that body to `POST /api/feedback`. `observed_at` is optional and defaults
-to the current UTC time; a supplied timestamp cannot be in the future or
-before the forecast date. Timestamps without a timezone are interpreted as
-UTC. A prediction can be labeled only once. To calculate production metrics
-for one model identifier, request
-`GET /api/monitoring/production-performance?model_version=<model_version>`.
-With no labels, or fewer than two labels, R2 is reported as unavailable rather
-than fabricated; metrics are never calculated from the historical holdout and
-presented as production feedback. A `METRICS_AVAILABLE` status means only that
-the metrics were calculable; it is not a pass/fail production health verdict.
-
-Set `MONITORING_DB_PATH` before starting the API or monitoring commands to use
-a different SQLite file. The default database is local and is ignored by Git.
-Docker Compose has no persistence volume for this database; because Compose is
-intentionally unchanged, container users must configure a writable mounted
-path themselves if records need to survive container replacement. The feedback
-endpoint is not authenticated, so do not expose it as a public production
-write endpoint without adding authentication and request controls.
-
-### Scheduling and troubleshooting
-
-For local Windows scheduling, create a task in **Task Scheduler** with a
-time-based trigger and this action:
-
-- **Program/script:** the `python.exe` from the environment used for the project
-- **Add arguments:** `-m backend.src.monitoring.pipeline`
-- **Start in:** the repository root directory
-
-Schedule it after the processed dataset and registered model have been updated.
-Review Task Scheduler's last-run result and inspect successful run metrics and
-warnings using the history command above. Task Scheduler does not show command
-output by default; configure output redirection to a log file if you need full
-failure tracebacks. Do not schedule retraining or model promotion through this
-task.
-
-Common issues:
-
-- **No READY model:** register a model version in the existing MLflow registry
-  and confirm the tracking URI configured in
-  `backend/src/mlops/tracking.py` points to the intended MLflow database.
-- **Processed data missing:** run the existing data preparation workflow so
-  `data/processed/processed_london_weather.csv` exists.
-- **Dashboard has no runs:** run the monitoring pipeline successfully, then
-  refresh the Evidently UI using the same repository `workspace` directory.
-- **Feedback returns 404 or 409:** verify the prediction ID and whether feedback
-  was already submitted for that prediction.
-- **SQLite write errors:** verify the configured database path is writable.
-
-This is a local monitoring and feedback foundation, not a production-ready
-deployment: no live weather/label source, authentication, durable shared
-database, or incident-response process is configured.
+</div>
