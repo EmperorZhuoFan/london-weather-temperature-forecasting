@@ -1,8 +1,13 @@
 import os
+import sys
 from pathlib import Path
 
 import yaml
 import matplotlib.pyplot as plt
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.src.data.loading import load_data, save_processed_data
 from backend.src.data.preparation import (
@@ -22,7 +27,6 @@ from backend.src.mlops.tracking import track_linearegression
 from backend.src.analysis.eda import create_eda_plots
 from backend.src.training.supervised import run_supervised_learning
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_PATH = DATA_DIR / "raw" / "london_weather.csv"
 PROCESSED_DATA_PATH = (DATA_DIR / "processed" / "processed_london_weather.csv")

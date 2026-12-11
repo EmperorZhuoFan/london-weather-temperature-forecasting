@@ -16,7 +16,7 @@ from sklearn.tree import DecisionTreeRegressor
 def load_params() -> dict:
     """Load training parameteres from the params.yaml"""
 
-    project_root = Path(__file__).resolve().parent[3]
+    project_root = Path(__file__).resolve().parents[3]
     params_path = project_root / "params.yaml"
 
     with open(params_path, "r") as file:
